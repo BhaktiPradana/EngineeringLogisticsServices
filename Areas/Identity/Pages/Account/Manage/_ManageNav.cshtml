@@ -1,0 +1,82 @@
+@using EngineeringLogisticService.Areas.Identity.Pages.Account.Manage
+@using Microsoft.AspNetCore.Identity
+@using EngineeringLogisticService.Models
+
+@inject SignInManager<Employee> SignInManager
+@inject UserManager<Employee> UserManager
+@{
+    var user = await UserManager.GetUserAsync(User);
+    var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+}
+
+<style>
+    .account-nav .nav-link {
+        color: rgba(255, 255, 255, 0.65);
+        border-left: 4px solid transparent;
+        border-radius: 0;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+        transition: all 0.2s ease-in-out;
+    }
+
+        .account-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .account-nav .nav-link.active {
+            background-color: rgba(13, 110, 253, 0.1);
+            color: white !important;
+            font-weight: 600;
+            border-left: 4px solid #0d6efd;
+        }
+</style>
+
+<div class="card bg-dark text-white shadow-sm h-100">
+    @if (user != null)
+    {
+        <div class="card-header text-center p-4 border-bottom border-secondary">
+            <i class="bi bi-person-circle fs-1"></i>
+            <h5 class="mt-2 mb-0">@user.FullName</h5>
+            <small class="text-white-50">@user.Email</small>
+        </div>
+    }
+
+    <div class="card-body p-0">
+        <ul class="nav nav-pills flex-column account-nav">
+            <li class="nav-item">
+                <a class="nav-link @ManageNavPages.IndexNavClass(ViewContext)" id="profile" asp-page="./Index">
+                    <i class="bi bi-person-vcard me-2"></i>Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @ManageNavPages.EmailNavClass(ViewContext)" id="email" asp-page="./Email">
+                    <i class="bi bi-envelope me-2"></i>Email
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @ManageNavPages.ChangePasswordNavClass(ViewContext)" id="change-password" asp-page="./ChangePassword">
+                    <i class="bi bi-key me-2"></i>Password
+                </a>
+            </li>
+            @if (hasExternalLogins)
+            {
+                <li id="external-logins" class="nav-item">
+                    <a id="external-login" class="nav-link @ManageNavPages.ExternalLoginsNavClass(ViewContext)" asp-page="./ExternalLogins">
+                        <i class="bi bi-box-arrow-up-right me-2"></i>External logins
+                    </a>
+                </li>
+            }
+            <li class="nav-item">
+                <a class="nav-link @ManageNavPages.TwoFactorAuthenticationNavClass(ViewContext)" id="two-factor" asp-page="./TwoFactorAuthentication">
+                    <i class="bi bi-shield-lock me-2"></i>Two-factor authentication
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @ManageNavPages.PersonalDataNavClass(ViewContext)" id="personal-data" asp--page="./PersonalData">
+                    <i class="bi bi-database-down me-2"></i>Personal data
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>

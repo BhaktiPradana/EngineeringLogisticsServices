@@ -1,0 +1,415 @@
+<div class="modal fade" id="inputPartModal" tabindex="-1" aria-labelledby="inputPartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="inputPartModalLabel"><i class="bi bi-box-seam me-2"></i>Part Input Form</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="inputPartForm" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="departmentInput" name="Department" value="Production" />
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control form-control-lg" id="partNumberInput" name="PartNumber" placeholder="" required>
+                                <label for="partNumberInput">Part Number (Scan or Type)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="descriptionInput" name="Description" placeholder="" required>
+                                <label for="descriptionInput">Description / Part Name</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="number" class="form-control" id="quantityInput" name="Quantity" placeholder="" required min="1">
+                                <label for="quantityInput">Quantity (QTY)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="minQtyInput" class="form-label">Minimum QTY</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="minQtyInput" name="MinimumQty" placeholder="" required min="0">
+                                <button class="btn btn-outline-warning" type="button" id="reviseBtnInModal" style="display:none;">
+                                    <i class="bi bi-pencil-square"></i> Revise
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="locationInput" name="Location" placeholder="Shelf Location">
+                                <label for="locationInput">Shelf Location</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="supplierInput" name="Supplier" placeholder="Supplier">
+                                <label for="supplierInput">Supplier</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <textarea class="form-control" id="machineNameInput" name="MachineName" placeholder="Machine Name (Optional)" style="height: 100px"></textarea>
+                        <label for="machineNameInput">Machine Name (Optional)</label>
+                    </div>
+
+                    <h6 class="mt-4 mb-2 text-primary"><i class="bi bi-box me-1"></i>Detail Logistik & Kadaluarsa (Opsional)</h6>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="uomInput" name="UOM" placeholder="UOM (e.g., PCS)">
+                                <label for="uomInput">UOM (Unit)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="expirationCalculationInput" name="ExpirationCalculation" placeholder="e.g., 6 Months after IN">
+                                <label for="expirationCalculationInput">Expiration Calculation</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="date" class="form-control" id="dateOfExpiredInput" name="DateofExpired" placeholder="Tanggal Kadaluarsa">
+                        <label for="dateOfExpiredInput">Date of Expired (Optional)</label>
+                    </div>
+                    <div class="mb-3">
+                        <label for="partImageInput" class="form-label">Part Image (Optional)</label>
+                        <input class="form-control" type="file" id="partImageInput" name="PartImage" accept="image/jpeg, image/png, image/gif">
+                        <div class="form-text">Upload gambar part jika ada. (Max 5MB, format: jpg, png, gif)</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="saveButton" form="inputPartForm">
+                    <span id="saveButtonText">Save & Print Barcode</span>
+                    <span id="saveButtonSpinner" class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editPartModal" tabindex="-1" aria-labelledby="editPartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPartModalLabel"><i class="bi bi-pencil-square me-2"></i>Request Part Data Change</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="requestPartEditForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="editPartId" name="PartId" />
+
+                    <div class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        Please modify the required fields and provide a clear reason. Your request will be sent to a Manager for approval.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="editPartNumber" name="RevisedPartNumber" placeholder="" required>
+                                <label for="editPartNumber">Part Number</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="number" class="form-control" id="editCurrentQty" name="RevisedCurrentQty" placeholder="" required min="0">
+                                <label for="editCurrentQty">Current QTY (Stock Adjustment)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="number" class="form-control" id="editMinQty" name="RevisedMinQty" placeholder="" required min="0">
+                                <label for="editMinQty">Minimum QTY</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="editLocation" name="RevisedLocation" placeholder="Location" required>
+                                <label for="editLocation">Location</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="editSupplier" name="RevisedSupplier" placeholder="Supplier" required>
+                        <label for="editSupplier">Supplier</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="editMachineName" name="RevisedMachineName" placeholder="Machine Name">
+                        <label for="editMachineName">Machine Name</label>
+                    </div>
+
+                    <h6 class="mt-4 mb-2 text-primary"><i class="bi bi-box me-1"></i>Revisi Detail Logistik (Opsional)</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="editUOM" name="RevisedUOM" placeholder="UOM (e.g., PCS)">
+                                <label for="editUOM">Revised UOM</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="editExpirationCalculation" name="RevisedExpirationCalculation" placeholder="e.g., 6 Months after IN">
+                                <label for="editExpirationCalculation">Revised Exp. Calculation</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="date" class="form-control" id="editDateOfExpired" name="RevisedDateofExpired" placeholder="Tanggal Kadaluarsa">
+                        <label for="editDateOfExpired">Revised Date of Expired</label>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editPartImage" class="form-label">Upload New Image (Optional)</label>
+                        <input class="form-control" type="file" id="editPartImage" name="RevisedPartImage" accept="image/jpeg, image/png, image/gif">
+                        <div class="form-text">Upload untuk mengganti gambar yang ada. Jika dibiarkan kosong, gambar lama akan tetap dipakai.</div>
+                    </div>
+                    <div class="form-floating">
+                        <textarea class="form-control" id="editReason" name="Reason" rows="3" required placeholder="Reason for Change" style="height: 100px"></textarea>
+                        <label for="editReason">Reason for Change</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" form="requestPartEditForm">Submit Request</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="reviseMinQtyModal" tabindex="-1" aria-labelledby="reviseMinQtyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reviseMinQtyModalLabel"><i class="bi bi-pencil me-2"></i>Request Min QTY Revision</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="reviseMinQtyForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="revisePartId" name="PartId" />
+                    <fieldset disabled>
+                        <div class="mb-3">
+                            <label class="form-label">Part Number</label>
+                            <input type="text" class="form-control" id="revisePartNumber">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Current Minimum QTY</label>
+                            <input type="number" class="form-control" id="currentMinQty">
+                        </div>
+                    </fieldset>
+                    <hr />
+                    <div class="form-floating mb-3">
+                        <input type="number" class="form-control" id="revisedMinQty" name="RevisedMinQty" placeholder="New Minimum QTY" required min="0">
+                        <label for="revisedMinQty">New Minimum QTY</label>
+                    </div>
+                    <div class="form-floating">
+                        <textarea class="form-control" id="revisionReason" name="Reason" rows="3" placeholder="Reason for Revision" required style="height: 100px"></textarea>
+                        <label for="revisionReason">Reason for Revision</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" form="reviseMinQtyForm">Submit Request</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="outputPartModal" tabindex="-1" aria-labelledby="outputPartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="outputPartModalLabel"><i class="bi bi-box-arrow-up me-2"></i>Part Output Form</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="outputPartForm">
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control form-control-lg" id="partNumberOutput" name="PartNumber" placeholder="" required>
+                                <label for="partNumberOutput">Part Number (Scan or Type)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="currentQtyOutput" placeholder="" disabled>
+                                <label for="currentQtyOutput">Current Stock</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="locationOutput" placeholder="Location" disabled>
+                                <label for="locationOutput">Location</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="number" class="form-control" id="quantityOutput" name="Quantity" placeholder="" required min="1">
+                                <label for="quantityOutput">Quantity to Take</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating">
+                        <textarea class="form-control" id="remarksOutput" name="Remarks" placeholder="Remarks (e.g., for project, maintenance, etc.)" required style="height: 100px"></textarea>
+                        <label for="remarksOutput">Remarks (Purpose, etc.)</label>
+                    </div>
+                </form>
+                <div id="outputErrorAlert" class="alert alert-danger mt-3" style="display:none;" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="saveOutputButton" form="outputPartForm">
+                    <span id="saveOutputButtonText">Save & Print Barcode</span>
+                    <span id="saveOutputButtonSpinner" class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="modal fade" id="checkPartModal" tabindex="-1" aria-labelledby="checkPartModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="checkPartModalLabel"><i class="bi bi-search me-2"></i>Check Part Stock</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control form-control-lg" id="partNumberCheck" placeholder="Enter Part Number...">
+                    <label for="partNumberCheck">Part Number (Scan or Type)</label>
+                </div>
+
+                <hr />
+
+                <div id="checkResultContent" style="display: none;">
+                    <h5 class="mb-3">Part Details:</h5>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Part Number
+                            <span class="badge bg-primary rounded-pill" id="checkPartNumberResult"></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Description
+                            <strong id="checkDescriptionResult"></strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Current QTY
+                            <span class="badge bg-success rounded-pill fs-6" id="checkCurrentQtyResult"></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Minimum QTY
+                            <span class="badge bg-warning text-dark rounded-pill" id="checkMinQtyResult"></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Location
+                            <strong id="checkLocationResult"></strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Supplier
+                            <strong id="checkSupplierResult"></strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Machine Name
+                            <strong id="checkMachineNameResult"></strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center bg-light">
+                            UOM
+                            <strong id="checkUOMResult"></strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Exp. Calculation
+                            <strong id="checkExpCalculationResult"></strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center bg-light">
+                            Date of Expired
+                            <strong id="checkDateExpiredResult"></strong>
+                        </li>
+                    </ul>
+                </div>
+
+                <div id="checkErrorAlert" class="alert alert-danger" style="display:none;" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="viewImageModal" tabindex="-1" aria-labelledby="viewImageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewImageModalLabel">Image for Part: <span></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="imageLoadingSpinner" class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <img id="partImageView" src="" alt="Part Image" class="img-fluid" style="max-height: 70vh; display: none;" />
+                <p id="imageErrorText" style="display:none;" class="text-danger"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deletePartModal" tabindex="-1" aria-labelledby="deletePartModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="requestDeletePartForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="deletePartId" name="PartId" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deletePartModalLabel"><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Request Part Deletion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning" role="alert">
+                        Anda akan meminta penghapusan untuk Part Number: <br /><strong><span id="deletePartNumberLabel"></span></strong>.
+                        <br /><br />
+                        Tindakan ini memerlukan persetujuan manajer dan akan menghapus part dari daftar dashboard.
+                    </div>
+                    <div class="form-floating">
+                        <textarea class="form-control" id="deleteReason" name="Reason" required placeholder="Reason for Deletion" style="height: 120px" minlength="10"></textarea>
+                        <label for="deleteReason">Reason for Deletion (Wajib, min. 10 karakter)</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger" id="submitDeleteRequestBtn">
+                        <span id="deleteBtnText">Submit Delete Request</span>
+                        <span id="deleteBtnSpinner" class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

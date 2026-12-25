@@ -1,0 +1,432 @@
+<script>
+    $(document).ready(function () {
+        var testingTable = $('#testingTable').DataTable({
+            "order": [],
+            "dom": 'lrtip'
+        });
+        var equipmentTable = $('#equipmentTable').DataTable({
+            "order": [],
+            "dom": 'lrtip'
+        });
+        var processTable = $('#processTable').DataTable({
+            "order": [],
+            "dom": 'lrtip'
+        });
+        var productionTable = $('#productionTable').DataTable({
+            "order": [],
+            "dom": 'lrtip'
+        });
+
+        $('#globalSearchInput').on('keyup', function () {
+            var searchValue = $(this).val();
+            testingTable.search(searchValue).draw();
+            equipmentTable.search(searchValue).draw();
+            processTable.search(searchValue).draw();
+            productionTable.search(searchValue).draw();
+        });
+
+        $('#myTab button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var targetId = $(e.target).attr("id");
+            var departmentValue = "Production";
+            if (targetId === "equipment-tab") {
+                departmentValue = "Equipment";
+            } else if (targetId === "process-tab") {
+                departmentValue = "Process";
+            } else if (targetId === "testing-tab") {
+                departmentValue = "Testing";
+            } else if (targetId === "production-tab") {
+                departmentValue = "Production";
+            }
+            $('#departmentInput').val(departmentValue);
+        });
+        $('#partNumberInput').on('blur', function () {
+            var partNumber = $(this).val();
+            if (partNumber) {
+                $.ajax({
+                    url: '@Url.Action("CheckPartNumber", "Inventory")',
+                    type: 'GET',
+                    data: { partNumber: partNumber },
+                    success: function (data) {
+                        if (data.exists) {
+                            $('#descriptionInput').val(data.description).prop('disabled', true);
+                            $('#minQtyInput').val(data.minimumQty).prop('disabled', true);
+                            $('#locationInput').val(data.location).prop('disabled', true);
+                            $('#supplierInput').val(data.supplier).prop('disabled', true);
+                            $('#machineNameInput').val(data.machineName).prop('disabled', true);
+                            $('#partImageInput').prop('disabled', true);
+                            $('#reviseBtnInModal').show().data({
+                                'part-id': data.partId,
+                                'part-number': partNumber,
+                                'current-min-qty': data.minimumQty
+                            });
+                        } else {
+                            $('#descriptionInput, #minQtyInput, #locationInput, #supplierInput, #machineNameInput, #remarksInput').val('').prop('disabled', false);
+                            $('#partImageInput').prop('disabled', false);
+                            $('#reviseBtnInModal').hide();
+                        }
+                    }
+                });
+            }
+        });
+        $('#inputPartForm').on('submit', function (e) {
+            e.preventDefault();
+            var form = $(this);
+            if (form.valid()) {
+                $('#saveButtonText').hide();
+                $('#saveButtonSpinner').show();
+                $('#saveButton').prop('disabled', true);
+                $('#descriptionInput, #minQtyInput, #locationInput, #supplierInput, #machineNameInput, #partImageInput').prop('disabled', false);
+
+            var formData = new FormData(this);
+
+                $.ajax({
+                    url: '@Url.Action("InputPart", "Inventory")',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#inputPartModal').modal('hide');
+                            var barcodeUrl = '@Url.Action("GenerateBarcode", "Inventory")?partNumber=' + encodeURIComponent(response.partNumber);
+                            window.open(barcodeUrl, '_blank');
+
+                            if (response.message && response.message.includes("failed")) {
+                                alert(response.message);
+                            }
+
+                            setTimeout(function() {
+                                location.reload();
+                            }, 500);
+                        } else {
+                            alert("Error: " + response.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Terjadi kesalahan saat menghubungi server.");
+                    },
+                    complete: function () {
+                        if ($('#reviseBtnInModal').is(':visible')) {
+                            $('#descriptionInput, #minQtyInput, #locationInput, #supplierInput, #machineNameInput, #partImageInput').prop('disabled', true);
+                        }
+                        $('#saveButtonText').show();
+                        $('#saveButtonSpinner').hide();
+                        $('#saveButton').prop('disabled', false);
+                    }
+                });
+            }
+        });
+        $('#inputPartModal').on('hidden.bs.modal', function () {
+            $('#inputPartForm')[0].reset();
+            $('#descriptionInput, #minQtyInput, #locationInput, #supplierInput, #machineNameInput').prop('disabled', false);
+            $('#partImageInput').prop('disabled', false);
+            $('#reviseBtnInModal').hide();
+        });
+        $('#reviseBtnInModal').on('click', function () {
+            var reviseModalEl = document.getElementById('reviseMinQtyModal');
+            var reviseModalInstance = bootstrap.Modal.getOrCreateInstance(reviseModalEl);
+            var reviseModalJQuery = $(reviseModalEl);
+            reviseModalJQuery.find('#revisePartId').val($(this).data('part-id'));
+            reviseModalJQuery.find('#revisePartNumber').val($(this).data('part-number'));
+            reviseModalJQuery.find('#currentMinQty').val($(this).data('current-min-qty'));
+            reviseModalInstance.show();
+        });
+        $('#editPartModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var modal = $(this);
+            var partId = button.data('part-id');
+            var partNumber = button.data('part-number');
+            var currentQty = button.data('current-qty');
+            var minQty = button.data('min-qty');
+            var location = button.data('location');
+            var supplier = button.data('supplier');
+            var machineName = button.data('machine-name');
+
+            modal.find('#editPartId').val(partId);
+            modal.find('#editPartNumber').val(partNumber);
+            modal.find('#editCurrentQty').val(currentQty);
+            modal.find('#editMinQty').val(minQty);
+            modal.find('#editLocation').val(location);
+            modal.find('#editSupplier').val(supplier);
+            modal.find('#editMachineName').val(machineName);
+            modal.find('#editReason').val('');
+            modal.find('#editPartImage').val('');
+        });
+        $('#requestPartEditForm').on('submit', function (e) {
+        e.preventDefault();
+        var form = $(this);
+        if (form.valid()) {
+            $.ajax({
+                url: '@Url.Action("RequestPartEdit", "Inventory")',
+                type: 'POST',
+                data: new FormData(this),
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.success) {
+                        $('#editPartModal').modal('hide');
+                        alert(response.message);
+                    } else {
+                        alert("Error: " + response.message);
+                    }
+                },
+                error: function () {
+                    alert("Terjadi kesalahan saat menghubungi server.");
+                }
+                });
+            }
+        });
+        $('#reviseMinQtyModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            if (button && button.length) {
+                var modal = $(this);
+                modal.find('#revisePartId').val(button.data('part-id'));
+                modal.find('#revisePartNumber').val(button.data('part-number'));
+                modal.find('#currentMinQty').val(button.data('current-min-qty'));
+            }
+        });
+        $('#reviseMinQtyForm').on('submit', function (e) {
+            e.preventDefault();
+            var form = $(this);
+            if (form.valid()) {
+                $.ajax({
+                    url: '@Url.Action("RequestRevision", "Inventory")',
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#reviseMinQtyModal').modal('hide');
+                            alert(response.message);
+                        } else {
+                            alert("Error: " + response.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Terjadi kesalahan saat mengirim permintaan.");
+                    }
+                });
+            }
+        });
+        $('#reviseMinQtyModal').on('hidden.bs.modal', function () {
+            $('#reviseMinQtyForm')[0].reset();
+        });
+        $('#partNumberOutput').on('blur', function () {
+            var partNumber = $(this).val();
+            if (partNumber) {
+                $.ajax({
+                    url: '@Url.Action("CheckPartNumber", "Inventory")',
+                    type: 'GET',
+                    data: { partNumber: partNumber },
+                    success: function (data) {
+                        if (data.exists) {
+                            $('#locationOutput').val(data.location);
+                            $('#currentQtyOutput').val(data.currentQty);
+                            $('#quantityOutput').attr('max', data.currentQty);
+                            $('#outputErrorAlert').hide();
+                        } else {
+                            $('#locationOutput').val('');
+                            $('#currentQtyOutput').val('');
+                            $('#quantityOutput').removeAttr('max');
+                            $('#outputErrorAlert').text('Part Number tidak ditemukan.').show();
+                        }
+                    }
+                });
+            } else {
+                $('#locationOutput').val('');
+                $('#currentQtyOutput').val('');
+                $('#quantityOutput').removeAttr('max');
+                $('#outputErrorAlert').hide();
+            }
+        });
+
+        $('#outputPartForm').on('submit', function (e) {
+            e.preventDefault();
+            var form = $(this);
+            var qtyToTake = parseInt($('#quantityOutput').val(), 10) || 0;
+            var currentQty = parseInt($('#currentQtyOutput').val(), 10) || 0;
+
+            if (!$('#partNumberOutput').val()){
+                 $('#outputErrorAlert').text('Error: Part Number is required.').show();
+                 return;
+            }
+             if (!currentQty && qtyToTake > 0) {
+                $('#outputErrorAlert').text('Error: Cannot determine current stock. Please re-check Part Number.').show();
+                return;
+            }
+            if (qtyToTake <= 0) {
+                 $('#outputErrorAlert').text('Error: Quantity to take must be greater than zero.').show();
+                 return;
+            }
+            if (qtyToTake > currentQty) {
+                $('#outputErrorAlert').text('Error: Jumlah yang diambil (' + qtyToTake + ') melebihi stok yang ada (' + currentQty + ').').show();
+                return;
+            }
+
+            if (form.valid()) {
+                $('#saveOutputButtonText').hide();
+                $('#saveOutputButtonSpinner').show();
+                $('#saveOutputButton').prop('disabled', true);
+                $('#outputErrorAlert').hide();
+
+                $.ajax({
+                    url: '@Url.Action("OutputPart", "Inventory")',
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#outputPartModal').modal('hide');
+                            var barcodeUrl = '@Url.Action("GenerateBarcode", "Inventory")?partNumber=' + encodeURIComponent(response.partNumber);
+                            window.open(barcodeUrl, '_blank');
+
+                            setTimeout(function() {
+                                location.reload();
+                            }, 500);
+                        } else {
+                            $('#outputErrorAlert').text("Error: " + response.message).show();
+                        }
+                    },
+                    error: function () {
+                        $('#outputErrorAlert').text("Terjadi kesalahan saat menghubungi server.").show();
+                    },
+                    complete: function () {
+                        $('#saveOutputButtonText').show();
+                        $('#saveOutputButtonSpinner').hide();
+                        $('#saveOutputButton').prop('disabled', false);
+                    }
+                });
+            }
+        });
+        $('#outputPartModal').on('hidden.bs.modal', function () {
+            $('#outputPartForm')[0].reset();
+            $('#outputErrorAlert').hide();
+            $('#quantityOutput').removeAttr('max');
+        });
+        $('#partNumberCheck').on('blur', function() {
+            var partNumber = $(this).val();
+            $('#checkResultContent').hide();
+            $('#checkErrorAlert').hide();
+
+            if (partNumber) {
+                $.ajax({
+                    url: '@Url.Action("CheckPartNumber", "Inventory")',
+                    type: 'GET',
+                    data: { partNumber: partNumber },
+                    success: function(data) {
+                        if (data.exists) {
+                            $('#checkPartNumberResult').text(partNumber);
+                            $('#checkDescriptionResult').text(data.description);
+                            $('#checkCurrentQtyResult').text(data.currentQty);
+                            $('#checkMinQtyResult').text(data.minimumQty);
+                            $('#checkLocationResult').text(data.location || '-');
+                            $('#checkSupplierResult').text(data.supplier || '-');
+                            $('#checkMachineNameResult').text(data.machineName || '-');
+                            $('#checkResultContent').slideDown();
+                        } else {
+                            $('#checkErrorAlert').text('Part Number tidak ditemukan di database.').slideDown();
+                        }
+                    },
+                    error: function() {
+                        $('#checkErrorAlert').text('Gagal menghubungi server.').slideDown();
+                    }
+                });
+            }
+        });
+        $('#checkPartModal').on('hidden.bs.modal', function () {
+            $('#partNumberCheck').val('');
+            $('#checkResultContent').hide();
+            $('#checkErrorAlert').hide();
+        });
+        $('#viewImageModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var partNumber = button.data('part-number');
+            var imageFileName = button.data('image-filename');
+
+            var modal = $(this);
+            modal.find('#viewImageModalLabel span').text(partNumber);
+
+            var imgElement = modal.find('#partImageView');
+            var loadingSpinner = modal.find('#imageLoadingSpinner');
+            var errorText = modal.find('#imageErrorText');
+
+            imgElement.hide().attr('src', '');
+            errorText.hide();
+            loadingSpinner.show();
+
+            if (imageFileName) {
+                var imageUrl = '@Url.Action("GetPartImage", "Inventory")?fileName=' + encodeURIComponent(imageFileName);
+                imgElement.attr('src', imageUrl);
+
+                imgElement.off('load').on('load', function() {
+                    loadingSpinner.hide();
+                    errorText.hide();
+                    imgElement.show();
+                });
+
+                imgElement.off('error').on('error', function() {
+                    loadingSpinner.hide();
+                    imgElement.hide();
+                    errorText.text('Gagal memuat gambar: ' + imageFileName).show();
+                });
+            } else {
+                loadingSpinner.hide();
+                errorText.text('Tidak ada file gambar yang terasosiasi dengan part ini.').show();
+            }
+        });
+        $('#viewImageModal').on('hidden.bs.modal', function () {
+             $(this).find('#partImageView').attr('src', '');
+             $(this).find('#viewImageModalLabel span').text('');
+        });
+        $('#deletePartModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var partId = button.data('part-id');
+            var partNumber = button.data('part-number');
+
+            var modal = $(this);
+            modal.find('#deletePartId').val(partId);
+            modal.find('#deletePartNumberLabel').text(partNumber);
+            modal.find('#deleteReason').val('');
+        });
+
+        $('#requestDeletePartForm').on('submit', function (e) {
+            e.preventDefault();
+            var form = $(this);
+
+            var reason = $('#deleteReason').val();
+            if (!reason || reason.length < 10) {
+                alert('Silakan isi alasan penghapusan (minimal 10 karakter).');
+                return;
+            }
+
+            var submitButton = $('#submitDeleteRequestBtn');
+            var btnText = $('#deleteBtnText');
+            var btnSpinner = $('#deleteBtnSpinner');
+
+            submitButton.prop('disabled', true);
+            btnText.hide();
+            btnSpinner.show();
+
+            $.ajax({
+                url: '@Url.Action("RequestPartDelete", "Inventory")',
+                type: 'POST',
+                data: form.serialize(),
+                success: function (response) {
+                    if (response.success) {
+                        $('#deletePartModal').modal('hide');
+                        alert(response.message);
+                    } else {
+                        alert("Error: " + response.message);
+                    }
+                },
+                error: function () {
+                    alert("Terjadi kesalahan saat menghubungi server.");
+                },
+                complete: function () {
+                    submitButton.prop('disabled', false);
+                    btnText.show();
+                    btnSpinner.hide();
+                }
+            });
+        });
+
+    });
+</script>

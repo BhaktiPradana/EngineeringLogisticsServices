@@ -1,0 +1,169 @@
+@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log In";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ELS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1f005c, #9400d3, #ff6a00, #f0e68c);
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+    @@keyframes gradientAnimation {
+        0% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+    .glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        padding: 40px;
+        color: white;
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.2) !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        color: white !important;
+        border-radius: 10px;
+    }
+
+        .form-control::placeholder {
+            color: #ddd;
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.25);
+        }
+    .form-floating > label {
+        color: #eee;
+    }
+
+    .form-floating > .form-control:-webkit-autofill {
+        -webkit-box-shadow: 0 0 0 30px rgba(0,0,0,0.3) inset !important;
+        -webkit-text-fill-color: white !important;
+    }
+    .btn-login {
+        background: linear-gradient(135deg, rgba(255, 106, 0, 0.8), rgba(218, 112, 214, 0.8));
+        border: none;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+        padding: 12px;
+        font-weight: bold;
+    }
+
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+    .glass-card a, .form-check-label {
+        color: #f0e68c;
+        text-decoration: none;
+    }
+
+        .glass-card a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+    .text-muted {
+        color: #ddd !important;
+    }
+
+</style>
+</head>
+<body>
+    <div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5 col-xl-4">
+            <div class="glass-card">
+
+                <div class="text-center mb-4">
+                    <i class="bi bi-shield-lock-fill display-3 text-white mb-3"></i>
+                    <h1 class="h3 mb-2 fw-normal">Welcome Back</h1>
+                    <p class="text-muted">Sign in to access your dashboard.</p>
+                </div>
+
+                <form id="account" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Input.EmployeeBadgeNumber" class="form-control" autocomplete="username" aria-required="true" placeholder="Badge Number" />
+                        <label asp-for="Input.EmployeeBadgeNumber" class="form-label"><i class="bi bi-person-badge me-2"></i>Badge Number</label>
+                        <span asp-validation-for="Input.EmployeeBadgeNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+                        <label asp-for="Input.Password" class="form-label"><i class="bi bi-key-fill me-2"></i>Password</label>
+                        <span asp-validation-for="Input.Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" asp-for="Input.RememberMe" />
+                            <label class="form-check-label" asp-for="Input.RememberMe">
+                                @Html.DisplayNameFor(m => m.Input.RememberMe)
+                            </label>
+                        </div>
+                        <a id="forgot-password" class="small" asp-page="./ForgotPassword">Forgot password?</a>
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button id="login-submit" type="submit" class="btn btn-primary btn-lg btn-login">Log In Securely</button>
+                    </div>
+
+                    <div class="text-center">
+                            <p class="small mb-0">Don't have an account? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+
+</body> </html>

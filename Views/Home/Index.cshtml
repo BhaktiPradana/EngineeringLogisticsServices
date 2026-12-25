@@ -1,0 +1,56 @@
+@using Microsoft.AspNetCore.Identity
+@using EngineeringLogisticService.Models
+@model EngineeringLogisticService.ViewModels.DashboardViewModel
+
+@inject SignInManager<Employee> SignInManager
+@inject UserManager<Employee> UserManager
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var currentUser = await UserManager.GetUserAsync(User);
+}
+
+<div class="row">
+
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div class="mb-3 mb-md-0">
+                <h1 class="h3 fw-bold text-dark mb-1">🛠️ Production Inventory Dashboard</h1>
+                @if (currentUser != null)
+                {
+                    <p class="text-secondary mb-0">Welcome back, @currentUser.FullName!</p>
+                }
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <button class="btn btn-primary btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#inputPartModal" title="Input New/Add Stock">
+                        <i class="bi bi-box-arrow-down-right me-1"></i> Part IN
+                    </button>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-sm rounded-pill" asp-area="Identity" asp-page="/Account/Login">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login to Input
+                    </a>
+                }
+
+                <button class="btn btn-outline-dark btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#outputPartModal" title="Take Part/Consume Stock">
+                    <i class="bi bi-box-arrow-up-left me-1"></i> Part OUT
+                </button>
+
+                <button class="btn btn-outline-secondary btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#checkPartModal" title="Quick Check Part Details">
+                    <i class="bi bi-search me-1"></i> Check
+                </button>
+            </div>
+
+        </div>
+    </div>
+    </div>
+@await Html.PartialAsync("_DashboardTables", Model)
+@await Html.PartialAsync("_DashboardModals")
+
+@section Scripts {
+    @await Html.PartialAsync("_DashboardScripts")
+}

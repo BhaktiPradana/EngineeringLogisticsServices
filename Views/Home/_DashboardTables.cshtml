@@ -1,0 +1,310 @@
+@model EngineeringLogisticService.ViewModels.DashboardViewModel
+@using EngineeringLogisticService.Models
+
+@{
+    var productionNeedsOrder = Model.ProductionParts.Count(p => p.NeedsOrdering);
+    var testingNeedsOrder = Model.TestingParts.Count(p => p.NeedsOrdering);
+    var equipmentNeedsOrder = Model.EquipmentParts.Count(p => p.NeedsOrdering);
+    var processNeedsOrder = Model.ProcessParts.Count(p => p.NeedsOrdering);
+    var totalNeedsOrder = productionNeedsOrder;
+}
+
+<style>
+
+    .stat-card-v2 {
+        border: 1px solid #e9ecef;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        border-bottom: 4px solid;
+    }
+
+    .stat-card-v2:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card-v2 .card-title {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #6c757d;
+    }
+
+    .stat-card-v2 .display-4 {
+        font-size: 2.2rem;
+        font-weight: 700;
+    }
+
+    .stat-card-danger { border-bottom-color: #dc3545; }
+    .stat-card-info { border-bottom-color: #0dcaf0; }
+
+    .row-alert td,
+    .row-alert td strong {
+        background-color: #fff3f5 !important;
+        color: #dc3545 !important;
+        font-weight: 700;
+    }
+
+    .row-alert .btn-outline-info {
+        color: #dc3545 !important;
+        border-color: #dc3545 !important;
+    }
+
+    .hide-department {
+        display: none !important;
+    }
+
+    .card-header-tabs .nav-link {
+        border: none;
+        border-radius: 0.5rem 0.5rem 0 0;
+        margin-right: 0.25rem;
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    .card-header-tabs .nav-link.active {
+        background-color: #0d6efd;
+        color: white;
+    }
+</style>
+
+<div class="row">
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stat-card-v2 stat-card-danger h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="card-title text-uppercase mb-1">Total Items to Order</div>
+                        <div class="display-4 text-danger">@totalNeedsOrder</div>
+                    </div>
+                    <i class="bi bi-basket-fill fs-1 text-danger opacity-50"></i>
+                </div>
+                <small class="text-muted">Parts below Minimum QTY</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stat-card-v2 stat-card-info h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="card-title text-uppercase mb-1">Production Inventory Items</div>
+                        <div class="display-4 text-info">@Model.ProductionParts.Count</div>
+                    </div>
+                    <i class="bi bi-tools fs-1 text-info opacity-50"></i>
+                </div>
+                <small class="text-muted">Total distinct part numbers</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-6 mb-4 hide-department">
+        <div class="card h-100 bg-light text-center justify-content-center">
+            <div class="card-body">
+                <p class="text-muted mb-0">Analytics/Quick Links Tambahan di sini.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4 hide-department">
+        <div class="card stat-card border-primary h-100">
+            <div class="card-body">
+                <div class="card-title text-uppercase mb-1">Testing Dept.</div>
+                <div class="display-4 text-primary">@testingNeedsOrder</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4 hide-department">
+        <div class="card stat-card border-success h-100">
+            <div class="card-body">
+                <div class="card-title text-uppercase mb-1">Equipment Dept.</div>
+                <div class="display-4 text-success">@equipmentNeedsOrder</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4 hide-department">
+        <div class="card stat-card border-warning h-100">
+            <div class="card-body">
+                <div class="card-title text-uppercase mb-1">Process Dept.</div>
+                <div class="display-4 text-warning">@processNeedsOrder</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card shadow-sm">
+    <div class="card-header bg-white p-0">
+        <div class="row g-0 align-items-center">
+            <div class="col-md-9 pt-2 ps-3">
+                <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="production-tab" data-bs-toggle="tab" data-bs-target="#production" type="button" role="tab">🛠️ Production</button>
+                    </li>
+                    <li class="nav-item hide-department" role="presentation">
+                        <button class="nav-link" id="testing-tab" data-bs-toggle="tab" data-bs-target="#testing" type="button" role="tab">🧪 Testing</button>
+                    </li>
+                    <li class="nav-item hide-department" role="presentation">
+                        <button class="nav-link" id="equipment-tab" data-bs-toggle="tab" data-bs-target="#equipment" type="button" role="tab">⚙️ Equipment</button>
+                    </li>
+                    <li class="nav-item hide-department" role="presentation">
+                        <button class="nav-link" id="process-tab" data-bs-toggle="tab" data-bs-target="#process" type="button" role="tab">🏭 Process</button>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-3 text-end p-2 pe-3">
+                <a href="@Url.Action("ExportToCsv", "Inventory", new { department = Department.Production })" class="btn btn-sm btn-success rounded-pill">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Data
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="mb-3 input-group input-group-lg">
+            <span class="input-group-text bg-light" id="global-search-icon"><i class="bi bi-search"></i></span>
+            <input type="text" id="globalSearchInput" class="form-control" placeholder="Search Part Number, Machine, or Description across departments..." aria-label="Global Search" aria-describedby="global-search-icon">
+        </div>
+        <div class="tab-content" id="myTabContent">
+            <div class="tab-pane fade show active" id="production" role="tabpanel">
+                <div class="table-responsive">
+                    <table id="productionTable" class="table table-hover table-striped" style="width:100%">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Part Number</th>
+                                <th>Current QTY</th>
+                                <th>Min QTY</th>
+                                <th>Machine Name</th>
+                                <th>Status</th>
+                                <th>Location</th>
+                                <th>Supplier</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ProductionParts)
+                            {
+                                <tr class="@(item.NeedsOrdering ? "row-alert" : "")">
+                                    <td>@item.PartNumber</td>
+                                    <td>@item.CurrentQty</td>
+                                    <td>@item.MinimumQty</td>
+                                    <td>@item.MachineName</td>
+                                    <td><strong>@item.Remark</strong></td>
+                                    <td>@item.Location</td>
+                                    <td>@item.Supplier</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-info btn-view-image" title="View Picture"
+                                                    data-bs-toggle="modal" data-bs-target="#viewImageModal"
+                                                    data-part-number="@item.PartNumber"
+                                                    data-image-filename="@item.ImageFileName"
+                                                    @(string.IsNullOrEmpty(item.ImageFileName) ? "disabled" : "")>
+                                                <i class="bi bi-image"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-primary" title="Edit Part" data-bs-toggle="modal" data-bs-target="#editPartModal"
+                                                    data-part-id="@item.Id"
+                                                    data-part-number="@item.PartNumber"
+                                                    data-current-qty="@item.CurrentQty"
+                                                    data-min-qty="@item.MinimumQty"
+                                                    data-location="@item.Location"
+                                                    data-supplier="@item.Supplier"
+                                                    data-machine-name="@item.MachineName"> <i class="bi bi-pencil-fill"></i>
+                                            </button>
+                                            <a href="@Url.Action("GenerateBarcode", "Inventory", new { partNumber = item.PartNumber })" target="_blank" class="btn btn-sm btn-outline-secondary" title="Print Barcode"><i class="bi bi-printer"></i></a>
+                                            <button class="btn btn-sm btn-outline-danger btn-delete-part" title="Request Deletion"
+                                                    data-bs-toggle="modal" data-bs-target="#deletePartModal"
+                                                    data-part-id="@item.Id"
+                                                    data-part-number="@item.PartNumber">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="testing" role="tabpanel" style="display:none;">
+                <div class="d-flex justify-content-end mb-2">
+                    <a href="@Url.Action("ExportToCsv", "Inventory", new { department = Department.Testing })" class="btn btn-sm btn-success">
+                        <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Testing
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table id="testingTable" class="table table-hover" style="width:100%">
+                        <thead><tr><th>Part Number</th><th>Current QTY</th><th>Min QTY</th><th>Machine Name</th><th>Status</th><th>Location</th><th>Supplier</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in Model.TestingParts)
+                            {
+                                <tr class="@(item.NeedsOrdering ? "row-alert" : "")">
+                                    <td>@item.PartNumber</td><td>@item.CurrentQty</td><td>@item.MinimumQty</td><td>@item.MachineName</td><td><strong>@item.Remark</strong></td><td>@item.Location</td><td>@item.Supplier</td><td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-info btn-view-image" title="View Picture" data-bs-toggle="modal" data-bs-target="#viewImageModal" data-part-number="@item.PartNumber" data-image-filename="@item.ImageFileName" @(string.IsNullOrEmpty(item.ImageFileName) ? "disabled" : "")><i class="bi bi-image"></i></button>
+                                            <button class="btn btn-sm btn-outline-primary" title="Edit Part" data-bs-toggle="modal" data-bs-target="#editPartModal" data-part-id="@item.Id" data-part-number="@item.PartNumber" data-current-qty="@item.CurrentQty" data-min-qty="@item.MinimumQty" data-location="@item.Location" data-supplier="@item.Supplier" data-machine-name="@item.MachineName"> <i class="bi bi-pencil-fill"></i></button>
+                                            <a href="@Url.Action("GenerateBarcode", "Inventory", new { partNumber = item.PartNumber })" target="_blank" class="btn btn-sm btn-outline-secondary" title="Print Barcode"><i class="bi bi-printer"></i></a>
+                                            <button class="btn btn-sm btn-outline-danger btn-delete-part" title="Request Deletion" data-bs-toggle="modal" data-bs-target="#deletePartModal" data-part-id="@item.Id" data-part-number="@item.PartNumber"><i class="bi bi-trash-fill"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="equipment" role="tabpanel" style="display:none;">
+                <div class="d-flex justify-content-end mb-2">
+                    <a href="@Url.Action("ExportToCsv", "Inventory", new { department = Department.Equipment })" class="btn btn-sm btn-success">
+                        <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Equipment
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table id="equipmentTable" class="table table-hover" style="width:100%">
+                        <thead><tr><th>Part Number</th><th>Current QTY</th><th>Min QTY</th><th>Machine Name</th><th>Status</th><th>Location</th><th>Supplier</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in Model.EquipmentParts)
+                            {
+                                <tr class="@(item.NeedsOrdering ? "row-alert" : "")">
+                                    <td>@item.PartNumber</td><td>@item.CurrentQty</td><td>@item.MinimumQty</td><td>@item.MachineName</td><td><strong>@item.Remark</strong></td><td>@item.Location</td><td>@item.Supplier</td><td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-info btn-view-image" title="View Picture" data-bs-toggle="modal" data-bs-target="#viewImageModal" data-part-number="@item.PartNumber" data-image-filename="@item.ImageFileName" @(string.IsNullOrEmpty(item.ImageFileName) ? "disabled" : "")><i class="bi bi-image"></i></button>
+                                            <button class="btn btn-sm btn-outline-primary" title="Edit Part" data-bs-toggle="modal" data-bs-target="#editPartModal" data-part-id="@item.Id" data-part-number="@item.PartNumber" data-current-qty="@item.CurrentQty" data-min-qty="@item.MinimumQty" data-location="@item.Location" data-supplier="@item.Supplier" data-machine-name="@item.MachineName"> <i class="bi bi-pencil-fill"></i></button>
+                                            <a href="@Url.Action("GenerateBarcode", "Inventory", new { partNumber = item.PartNumber })" target="_blank" class="btn btn-sm btn-outline-secondary" title="Print Barcode"><i class="bi bi-printer"></i></a>
+                                            <button class="btn btn-sm btn-outline-danger btn-delete-part" title="Request Deletion" data-bs-toggle="modal" data-bs-target="#deletePartModal" data-part-id="@item.Id" data-part-number="@item.PartNumber"><i class="bi bi-trash-fill"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="process" role="tabpanel" style="display:none;">
+                <div class="d-flex justify-content-end mb-2">
+                    <a href="@Url.Action("ExportToCsv", "Inventory", new { department = Department.Process })" class="btn btn-sm btn-success">
+                        <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Process
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table id="processTable" class="table table-hover" style="width:100%">
+                        <thead><tr><th>Part Number</th><th>Current QTY</th><th>Min QTY</th><th>Machine Name</th><th>Status</th><th>Location</th><th>Supplier</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in Model.ProcessParts)
+                            {
+                                <tr class="@(item.NeedsOrdering ? "row-alert" : "")">
+                                    <td>@item.PartNumber</td><td>@item.CurrentQty</td><td>@item.MinimumQty</td><td>@item.MachineName</td><td><strong>@item.Remark</strong></td><td>@item.Location</td><td>@item.Supplier</td><td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-info btn-view-image" title="View Picture" data-bs-toggle="modal" data-bs-target="#viewImageModal" data-part-number="@item.PartNumber" data-image-filename="@item.ImageFileName" @(string.IsNullOrEmpty(item.ImageFileName) ? "disabled" : "")><i class="bi bi-image"></i></button>
+                                            <button class="btn btn-sm btn-outline-primary" title="Edit Part" data-bs-toggle="modal" data-bs-target="#editPartModal" data-part-id="@item.Id" data-part-number="@item.PartNumber" data-current-qty="@item.CurrentQty" data-min-qty="@item.MinimumQty" data-location="@item.Location" data-supplier="@item.Supplier" data-machine-name="@item.MachineName"> <i class="bi bi-pencil-fill"></i></button>
+                                            <a href="@Url.Action("GenerateBarcode", "Inventory", new { partNumber = item.PartNumber })" target="_blank" class="btn btn-sm btn-outline-secondary" title="Print Barcode"><i class="bi bi-printer"></i></a>
+                                            <button class="btn btn-sm btn-outline-danger btn-delete-part" title="Request Deletion" data-bs-toggle="modal" data-bs-target="#deletePartModal" data-part-id="@item.Id" data-part-number="@item.PartNumber"><i class="bi bi-trash-fill"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

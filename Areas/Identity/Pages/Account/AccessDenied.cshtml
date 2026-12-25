@@ -1,0 +1,86 @@
+@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Access Denied";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #1f005c, #9400d3, #ff6a00, #f0e68c);
+        background-size: 400% 400%;
+        animation: gradientAnimation 15s ease infinite;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    @@keyframes gradientAnimation {
+        0% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        padding: 40px;
+        color: white;
+        text-align: center;
+    }
+
+    .btn-action {
+        background: linear-gradient(135deg, rgba(255, 106, 0, 0.8), rgba(218, 112, 214, 0.8));
+        border: none;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+        padding: 12px 25px;
+        font-weight: bold;
+        color: white;
+        text-decoration: none;
+        border-radius: 50px;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+    .text-muted {
+        color: #ddd !important;
+    }
+</style>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="glass-card">
+                <i class="bi bi-shield-slash-fill display-1 text-danger mb-4"></i>
+                <h1 class="display-4 fw-bold">403</h1>
+                <h2 class="h3 mb-3">Akses Ditolak</h2>
+                <p class="text-muted fs-5 mb-4">
+                    Maaf, Anda tidak memiliki izin untuk mengakses halaman ini.
+                </p>
+                <a href="/" class="btn btn-action">
+                    <i class="bi bi-house-door-fill me-2"></i>
+                    Kembali ke Halaman Utama
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
